@@ -1,10 +1,10 @@
-# PageCraft · Flutter 桌面版
+# PageCraft 桌面版
 
 基于 Dart / Flutter（适配 Flutter 3.50+ `material_ui`）构建的可视化网页搭建器，与 C# / Web 版 JSON v3 存档完全互通。
 
 ## 快速运行（Windows / IntelliJ IDEA）
 
-1. 将项目解压到纯英文路径（例如 `C:\dev\pagecraft-flutter`），避免中文或 OneDrive 同步路径导致 CMake 编译失败。
+1. 将项目解压到纯英文路径（例如 `C:\dev\pagecraft`），避免中文或 OneDrive 同步路径导致 CMake 编译失败。
 2. 确保系统已开启 **开发人员模式**（`start ms-settings:developers`），并安装了 Visual Studio **使用 C++ 的桌面开发**（MSVC v143 + CMake + Windows SDK）。
 3. 在终端执行：
 
