@@ -64,15 +64,23 @@ class _PageCraftAppState extends State<PageCraftApp> with WidgetsBindingObserver
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    final hadPendingSave = _saveTimer?.isActive ?? false;
     _saveTimer?.cancel();
     _nameHistoryTimer?.cancel();
     _propHistoryTimer?.cancel();
+    if (hadPendingSave) {
+      unawaited(_saveNow());
+    }
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+    if (state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      _saveTimer?.cancel();
       _saveNow();
     }
   }
@@ -146,7 +154,9 @@ class _PageCraftAppState extends State<PageCraftApp> with WidgetsBindingObserver
         }
       }
     } catch (_) {
-      // 忽略本地目录不可用异常
+      if (mounted) {
+        _showToast('无法访问本地存档目录，本次修改将不会自动保存，请及时导出 JSON/HTML');
+      }
     }
   }
 
@@ -205,7 +215,9 @@ class _PageCraftAppState extends State<PageCraftApp> with WidgetsBindingObserver
       }
       if (notify) _showToast('已保存项目');
     } catch (_) {
-      if (notify) _showToast('保存失败');
+      if (mounted) {
+        _showToast(notify ? '保存失败，请检查磁盘空间或文件权限' : '自动保存失败，请手动保存或导出备份');
+      }
     } finally {
       _isSaving = false;
       if (_savePending) {
@@ -512,6 +524,13 @@ class _PageCraftAppState extends State<PageCraftApp> with WidgetsBindingObserver
     final idx = parent.children.indexWhere((c) => c.id == compId);
     if (idx < 0) return;
     final copy = parent.children[idx].deepCopy();
+    if (parent.id == doc.id) {
+      final sz = Catalog.defaultFreeSize(copy);
+      copy.p['x'] = (copy.n('x', 24) + 24).clamp(0.0, 2000.0);
+      copy.p['y'] = (copy.n('y', 24) + 24).clamp(0.0, 3600.0);
+      copy.p['freeW'] ??= sz.$1;
+      copy.p['freeH'] ??= sz.$2;
+    }
     setState(() {
       parent.children.insert(idx + 1, copy);
       _selectedId = copy.id;

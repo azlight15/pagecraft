@@ -135,4 +135,17 @@ void main() {
     expect(find.text('页面'), findsOneWidget);
     expect(find.text('图层'), findsOneWidget);
   });
+
+  test('Exporter blocks javascript: and vbscript: URLs', () {
+    final btn = Catalog.create('button', {'text': 'XSS', 'href': 'javascript:alert(1)'});
+    final img = Catalog.create('image', {'src': 'javascript:alert(2)', 'height': '200'});
+    final pg = PageModel(
+      id: 'p2',
+      name: '安全测试',
+      doc: Comp(id: 'root', type: 'page', children: [btn, img]),
+    );
+    final html = Exporter.pageHtml(pg, {'p2': 'index.html'}, const {});
+    expect(html.contains('javascript:'), isFalse);
+    expect(html.contains('height:200px'), isTrue);
+  });
 }

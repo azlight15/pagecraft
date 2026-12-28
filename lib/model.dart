@@ -2,11 +2,14 @@ import 'dart:convert';
 import 'dart:math';
 
 int _seq = 0;
-final _rng = Random();
+final _rng = Random.secure();
 
 String newId() {
   _seq++;
-  return 'n${_seq.toRadixString(16)}${_rng.nextInt(0xFFFF).toRadixString(16).padLeft(4, '0')}';
+  final ts = DateTime.now().microsecondsSinceEpoch.toRadixString(16);
+  final r1 = _rng.nextInt(0xFFFF).toRadixString(16).padLeft(4, '0');
+  final r2 = _rng.nextInt(0xFFFF).toRadixString(16).padLeft(4, '0');
+  return 'n$ts${_seq.toRadixString(16)}$r1$r2';
 }
 
 class Comp {

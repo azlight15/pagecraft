@@ -122,8 +122,11 @@ class _PcInputState extends State<PcInput> {
   @override
   void didUpdateWidget(covariant PcInput oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!_focus.hasFocus && widget.value != _ctrl.text) {
-      _ctrl.text = widget.value;
+    if (widget.value != oldWidget.value && widget.value != _ctrl.text) {
+      _ctrl.value = TextEditingValue(
+        text: widget.value,
+        selection: TextSelection.collapsed(offset: widget.value.length),
+      );
     }
   }
 

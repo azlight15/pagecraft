@@ -285,7 +285,8 @@ class _CanvasAreaState extends State<CanvasArea> {
         alignment: Alignment.topCenter,
         child: LayoutBuilder(
           builder: (context, viewport) {
-            final availW = (viewport.maxWidth - 48).clamp(160.0, maxW);
+            final safeMaxW = maxW < 160.0 ? 160.0 : maxW;
+            final availW = (viewport.maxWidth - 48).clamp(160.0, safeMaxW);
             var freeStageH = 640.0;
             for (final ch in widget.page.doc.children) {
               final cy = _freeActiveId == ch.id ? _freeY : ch.n('y', 24);
@@ -308,7 +309,7 @@ class _CanvasAreaState extends State<CanvasArea> {
                   ),
                 ],
               ),
-              clipBehavior: Clip.antiAlias,
+              clipBehavior: Clip.none,
               child: _buildFreeStage(availW, freeStageH),
             );
             return SingleChildScrollView(
@@ -376,10 +377,13 @@ class _CanvasAreaState extends State<CanvasArea> {
             children: [
               if (widget.showGuides || draggingOver)
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _FreeGridPainter(
-                        color: (draggingOver ? t.accent : const Color(0xFF9CA3AF)).withValues(alpha: draggingOver ? 0.35 : 0.25),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: _FreeGridPainter(
+                          color: (draggingOver ? t.accent : const Color(0xFF9CA3AF)).withValues(alpha: draggingOver ? 0.35 : 0.25),
+                        ),
                       ),
                     ),
                   ),
@@ -548,8 +552,10 @@ class _CanvasAreaState extends State<CanvasArea> {
                   final maxX = (stageW - w).clamp(0.0, double.infinity);
                   final fx = _snapFree(_freeX).clamp(0.0, maxX);
                   final fy = _snapFree(_freeY).clamp(0.0, 4000.0);
+                  final origW = c.n('freeW', defSize.$1);
+                  final origH = c.n('freeH', defSize.$2);
                   setState(() => _freeActiveId = null);
-                  widget.onUpdateFreeRect?.call(c.id, fx, fy, w, h);
+                  widget.onUpdateFreeRect?.call(c.id, fx, fy, origW, origH);
                 },
           child: Stack(
             clipBehavior: Clip.none,
@@ -750,16 +756,6 @@ class _CanvasAreaState extends State<CanvasArea> {
         );
       },
     );
-  }
-
-  List<Widget> _buildChildrenList(Comp parent) {
-    final list = <Widget>[];
-    for (var i = 0; i < parent.children.length; i++) {
-      list.add(_buildDropSlot(parent.id, i));
-      list.add(_buildCompWrapper(parent.children[i]));
-    }
-    list.add(_buildDropSlot(parent.id, parent.children.length));
-    return list;
   }
 
   Widget _buildDropSlot(String parentId, int index) {

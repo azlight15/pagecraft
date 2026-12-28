@@ -9,7 +9,7 @@
 3. 在终端执行：
 
 ```powershell
-flutter create --platforms=windows .
+# 仓库已包含 windows/ 目录，无需执行 flutter create --platforms=windows .
 flutter pub get
 flutter run -d windows
 ```

@@ -321,6 +321,7 @@ class Catalog {
   static const Set<String> _contentKeys = {
     'text', 'src', 'alt', 'href', 'linkMode', 'linkPage',
     'placeholder', 'value', 'options', 'items', 'header', 'rows', 'logo', 'links',
+    'height',
   };
 
   static Map<String, dynamic> extractStyle(Comp c) {

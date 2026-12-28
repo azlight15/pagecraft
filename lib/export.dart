@@ -14,8 +14,35 @@ class Exporter {
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;');
 
-  static String _cssVal(String s) =>
-      s.replaceAll(RegExp(r'''[;"'<>\{\}\r\n]'''), '').trim();
+  static String _cssVal(String s) {
+    var out = s.replaceAll(RegExp(r'''[;"'<>\{\}\r\n]'''), ' ');
+    out = out.replaceAll(RegExp(r'\bon[a-z]+\s*=', caseSensitive: false), '');
+    out = out.replaceAll(RegExp(r'(expression\s*\(|javascript\s*:|vbscript\s*:)', caseSensitive: false), '');
+    return out.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  static String _cssLen(String s, {String fallback = 'auto'}) {
+    final v = _cssVal(s);
+    if (v.isEmpty) return fallback;
+    if (RegExp(r'^\d+(\.\d+)?$').hasMatch(v)) return '${v}px';
+    return v;
+  }
+
+  static String _safeUrl(String raw, {bool allowDataImage = false, String fallback = '#'}) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return fallback;
+    final lower = trimmed.toLowerCase().replaceAll(RegExp(r'[\s\x00-\x1f]+'), '');
+    if (lower.startsWith('javascript:') || lower.startsWith('vbscript:')) {
+      return fallback;
+    }
+    if (lower.startsWith('data:')) {
+      if (allowDataImage && lower.startsWith('data:image/')) {
+        return trimmed;
+      }
+      return fallback;
+    }
+    return trimmed;
+  }
 
   static const Set<String> _winReserved = {
     'CON', 'PRN', 'AUX', 'NUL',
@@ -109,15 +136,18 @@ class Exporter {
         return '<p style="${_textStyle(c)}padding:${_f2(c.n('padding', 0))}px;background:${_cssVal(c.s('bg', 'transparent'))};'
             'border-radius:${_f2(c.n('radius', 0))}px;box-shadow:${_shadow(c.s('shadow', 'none'))};">${esc(c.s('text'))}</p>';
       case 'image':
-        final ih = _cssVal(c.s('height', 'auto'));
+        final ih = _cssLen(c.s('height', 'auto'));
         final hCss = (ih.isEmpty || ih == 'auto') ? '' : 'height:$ih;object-fit:cover;';
-        return '<img src="${esc(resolveSrc(c.s('src')))}" alt="${esc(c.s('alt', '图片'))}" '
+        final imgSrc = _safeUrl(resolveSrc(c.s('src')), allowDataImage: true, fallback: '');
+        return '<img src="${esc(imgSrc)}" alt="${esc(c.s('alt', '图片'))}" '
             'style="display:block;width:${_cssVal(c.s('width', '100%'))};$hCss max-width:100%;${_marginAlign(c)}'
             'padding:${_f2(c.n('padding', 0))}px;border-radius:${_f2(c.n('radius', 0))}px;box-shadow:${_shadow(c.s('shadow', 'none'))};">';
       case 'button':
         var href = c.s('href', '#');
         if (c.s('linkMode', 'external') == 'internal' && c.s('linkPage').isNotEmpty) {
           href = fmap[c.s('linkPage')] ?? '#';
+        } else {
+          href = _safeUrl(href, allowDataImage: false, fallback: '#');
         }
         final pad = c.n('padding', 11);
         final rawAlign = c.s('align', 'left');
@@ -143,8 +173,10 @@ class Exporter {
             'color:${_cssVal(c.s('color', '#111827'))};background:${_cssVal(c.s('bg', '#ffffff'))};'
             'border:1px solid ${_cssVal(c.s('border', '#d1d5db'))};border-radius:${_f2(c.n('radius', 8))}px;outline:none;resize:vertical;">${esc(c.s('value'))}</textarea>';
       case 'select':
-        final sel = c.s('value');
-        final opts = c.listStr('options').map((o) => '<option value="${esc(o)}"${o == sel ? ' selected' : ''}>${esc(o)}</option>').join();
+        final optList = c.listStr('options');
+        final rawSel = c.s('value');
+        final sel = rawSel.isEmpty && optList.isNotEmpty ? optList.first : rawSel;
+        final opts = optList.map((o) => '<option value="${esc(o)}"${o == sel ? ' selected' : ''}>${esc(o)}</option>').join();
         return '<select style="display:block;width:${_cssVal(c.s('width', '100%'))};padding:${_f2(c.n('padding', 10))}px 12px;'
             'font-size:${_f2(c.n('fontSize', 14))}px;color:${_cssVal(c.s('color', '#111827'))};background:${_cssVal(c.s('bg', '#ffffff'))};'
             'border:1px solid ${_cssVal(c.s('border', '#d1d5db'))};border-radius:${_f2(c.n('radius', 8))}px;outline:none;">$opts</select>';
@@ -193,7 +225,7 @@ class Exporter {
         return '<table style="width:${_cssVal(c.s('width', '100%'))};border-collapse:collapse;font-size:${_f2(c.n('fontSize', 14))}px;'
             'color:${_cssVal(c.s('color', '#111827'))};background:${_cssVal(c.s('bg', '#ffffff'))};border-radius:${_f2(c.n('radius', 0))}px;overflow:hidden;">$thead<tbody>$trs</tbody></table>';
       case 'video':
-        final src = resolveSrc(c.s('src'));
+        final src = _safeUrl(resolveSrc(c.s('src')), allowDataImage: false, fallback: '');
         if (src.isEmpty) {
           return '<div style="display:flex;align-items:center;justify-content:center;width:${_cssVal(c.s('width', '100%'))};'
               'height:${_f2(c.n('height', 320))}px;background:#111827;color:#8b93a7;border-radius:${_f2(c.n('radius', 8))}px;font-size:14px;">视频占位</div>';
@@ -231,7 +263,7 @@ class Exporter {
       final h = ch.n('freeH', 80);
       if (y + h + 40 > maxBottom) maxBottom = y + h + 40;
       buf.writeln(
-        '<div style="position:absolute;left:${_f2(x)}px;top:${_f2(y)}px;width:${_f2(w)}px;height:${_f2(h)}px;overflow:hidden;">${compHtml(ch, fmap, assets)}</div>',
+        '<div style="position:absolute;left:${_f2(x)}px;top:${_f2(y)}px;width:${_f2(w)}px;min-height:${_f2(h)}px;">${compHtml(ch, fmap, assets)}</div>',
       );
     }
     final body = '<div class="pc-free-stage" style="position:relative;width:100%;min-height:${_f2(maxBottom)}px;">\n$buf</div>';

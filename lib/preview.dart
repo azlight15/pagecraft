@@ -192,34 +192,49 @@ class _PreviewDialogState extends State<PreviewDialog> {
                         }
                       }
                       var maxBottom = 580.0;
+                      var maxRight = 0.0;
                       for (final ch in pg.doc.children) {
                         if (ch.p['hidden'] == true) continue;
                         final b = ch.n('y', 24) + ch.n('freeH', 80) + 40;
+                        final r = ch.n('x', 24) + ch.n('freeW', 280) + 24;
                         if (b > maxBottom) maxBottom = b;
+                        if (r > maxRight) maxRight = r;
                       }
-                      return SizedBox(
-                        height: maxBottom,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            for (final ch in pg.doc.children)
-                              if (ch.p['hidden'] != true)
-                                Positioned(
-                                  left: ch.n('x', 24),
-                                  top: ch.n('y', 24),
-                                  width: ch.n('freeW', 280),
-                                  height: ch.n('freeH', 80),
-                                  child: ClipRect(
-                                    child: CompRenderer(
-                                      comp: ch,
-                                      theme: t,
-                                      previewMode: true,
-                                      onNavigatePage: handleNav,
-                                    ),
-                                  ),
+                      return LayoutBuilder(
+                        builder: (context, box) {
+                          final stageW = maxRight > box.maxWidth ? maxRight : box.maxWidth;
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(8),
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              child: SizedBox(
+                                width: stageW,
+                                height: maxBottom,
+                                child: Stack(
+                                  clipBehavior: Clip.hardEdge,
+                                  children: [
+                                    for (final ch in pg.doc.children)
+                                      if (ch.p['hidden'] != true)
+                                        Positioned(
+                                          left: ch.n('x', 24),
+                                          top: ch.n('y', 24),
+                                          width: ch.n('freeW', 280),
+                                          height: ch.n('freeH', 80),
+                                          child: ClipRect(
+                                            child: CompRenderer(
+                                              comp: ch,
+                                              theme: t,
+                                              previewMode: true,
+                                              onNavigatePage: handleNav,
+                                            ),
+                                          ),
+                                        ),
+                                  ],
                                 ),
-                          ],
-                        ),
+                              ),
+                            ),
+                          );
+                        },
                       );
                     }(),
                   ),
