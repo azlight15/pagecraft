@@ -176,6 +176,13 @@ class ProjectModel {
     final decoded = jsonDecode(raw);
     if (decoded is! Map) throw FormatException('格式不正确');
     final o = Map<String, dynamic>.from(decoded);
+    final rawVersion = o['version'];
+    final parsedVersion = rawVersion is num
+        ? rawVersion.toInt()
+        : (int.tryParse(rawVersion?.toString() ?? '') ?? 1);
+    if (parsedVersion < 1 || parsedVersion > 3) {
+      throw FormatException('不支持的存档版本: $parsedVersion');
+    }
     final name = (o['name'] ?? '未命名页面').toString();
     final pages = <PageModel>[];
 

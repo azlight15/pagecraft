@@ -1,10 +1,10 @@
-# PageCraft 桌面版
+# PageCraft · Flutter 桌面版
 
 基于 Dart / Flutter（适配 Flutter 3.50+ `material_ui`）构建的可视化网页搭建器，与 C# / Web 版 JSON v3 存档完全互通。
 
 ## 快速运行（Windows / IntelliJ IDEA）
 
-1. 将项目解压到纯英文路径（例如 `C:\dev\pagecraft`），避免中文或 OneDrive 同步路径导致 CMake 编译失败。
+1. 将项目解压到纯英文路径（例如 `C:\dev\pagecraft-flutter`），避免中文或 OneDrive 同步路径导致 CMake 编译失败。
 2. 确保系统已开启 **开发人员模式**（`start ms-settings:developers`），并安装了 Visual Studio **使用 C++ 的桌面开发**（MSVC v143 + CMake + Windows SDK）。
 3. 在终端执行：
 
@@ -28,12 +28,3 @@ flutter run -d windows
 
 - 为遵守许可协议中「不得单独重新分发字体原文件」的要求，`.gitignore` 已忽略 `assets/fonts/*.ttf`。
 - 从 Git 仓库克隆后首次本地构建时，请前往 [小米 MiSans 官网](https://hyperos.mi.com/font/zh/download/) 下载字体，并将 `MiSans-Regular.ttf` 与 `MiSans-Bold.ttf` 放入 `assets/fonts/` 目录。
-
-## 作者与致谢
-
-- **作者与维护者**：[azlight15](https://github.com/azlight15)（需求设计、界面与交互测试、打包发布与维护）
-- **AI 协作**：
-  - **MiniMax**：项目初始架构与基础功能搭建
-  - **Gemini**（Google）：功能迭代、Material 3 改版、自由画布改造、审查问题修复与文档整理
-  - **ChatGPT**（OpenAI）：中途代码审查与问题排查
-- **开源协议**：本项目基于 [MIT License](LICENSE) 开源。

@@ -396,14 +396,21 @@ class PropsPanel extends StatelessWidget {
                         theme: t,
                         onPressed: () {
                           final headers = c.listStr('header');
-                          headers.add('列${headers.length + 1}');
-                          onChanged('header', headers);
                           final rows = c.tableRows('rows');
+                          var maxRowCols = headers.length;
                           for (final r in rows) {
-                            while (r.length < headers.length) {
+                            if (r.length > maxRowCols) maxRowCols = r.length;
+                          }
+                          final targetCols = maxRowCols + 1;
+                          while (headers.length < targetCols) {
+                            headers.add('列${headers.length + 1}');
+                          }
+                          for (final r in rows) {
+                            while (r.length < targetCols) {
                               r.add('-');
                             }
                           }
+                          onChanged('header', headers);
                           onChanged('rows', rows);
                         },
                       ),
@@ -513,6 +520,25 @@ class PropsPanel extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  List<String> _splitEscapedPipe(String line) {
+    final out = <String>[];
+    final buf = StringBuffer();
+    for (var i = 0; i < line.length; i++) {
+      final ch = line[i];
+      if (ch == '\\' && i + 1 < line.length && line[i + 1] == '|') {
+        buf.write('|');
+        i++;
+      } else if (ch == '|') {
+        out.add(buf.toString().trim());
+        buf.clear();
+      } else {
+        buf.write(ch);
+      }
+    }
+    out.add(buf.toString().trim());
+    return out;
   }
 
   Widget _sectionTitle(String title) {
@@ -729,22 +755,25 @@ class PropsPanel extends StatelessWidget {
           maxLines: 4,
           onChanged: (v) => onChanged(
             prop.key,
-            v.split('\n').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
+            v.split('\n').map((e) => e.trimRight()).toList(),
           ),
         );
 
       case PropKind.pipe:
         return PcInput(
           theme: t,
-          value: c.listStr(prop.key).join(' | '),
+          value: c.listStr(prop.key).map((e) => e.replaceAll('|', r'\|')).join(' | '),
           onChanged: (v) => onChanged(
             prop.key,
-            v.split('|').map((e) => e.trim()).where((e) => e.isNotEmpty).toList(),
+            _splitEscapedPipe(v).where((e) => e.isNotEmpty).toList(),
           ),
         );
 
       case PropKind.cells:
-        final text = c.tableRows(prop.key).map((r) => r.join(' | ')).join('\n');
+        final text = c
+            .tableRows(prop.key)
+            .map((r) => r.map((cell) => cell.replaceAll('|', r'\|')).join(' | '))
+            .join('\n');
         return PcInput(
           theme: t,
           value: text,
@@ -753,7 +782,7 @@ class PropsPanel extends StatelessWidget {
             final rows = v
                 .split('\n')
                 .where((line) => line.trim().isNotEmpty)
-                .map((line) => line.split('|').map((cell) => cell.trim()).toList())
+                .map(_splitEscapedPipe)
                 .toList();
             onChanged(prop.key, rows);
           },

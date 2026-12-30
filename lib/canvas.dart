@@ -1276,7 +1276,7 @@ class CompRenderer extends StatelessWidget {
         return _wrapWidth(
           LayoutBuilder(
             builder: (context, constraints) {
-              final isCol = c.s('direction', 'row') == 'column' || constraints.maxWidth < 608;
+              final isCol = c.s('direction', 'row') == 'column' || constraints.maxWidth < 640;
               return Container(
                 padding: EdgeInsets.all(pad),
                 decoration: BoxDecoration(
@@ -1427,7 +1427,11 @@ class CompRenderer extends StatelessWidget {
         final bdCol = parseCssColor(c.s('border', '#e5e7eb'), const Color(0xFFE5E7EB));
         final txtCol = parseCssColor(c.s('color', '#111827'), const Color(0xFF111827));
         final fs = c.n('fontSize', 14);
-        final rawCols = headers.isNotEmpty ? headers.length : (rows.isNotEmpty ? rows.first.length : 1);
+        var rawCols = headers.length;
+        for (final r in rows) {
+          if (r.length > rawCols) rawCols = r.length;
+        }
+        if (rawCols == 0) rawCols = 1;
         final colCount = rawCols < 1 ? 1 : rawCols;
         final headStyle = TextStyle(fontSize: fs, fontWeight: FontWeight.w600, color: txtCol);
         final cellStyle = TextStyle(fontSize: fs, color: txtCol);
