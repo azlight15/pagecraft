@@ -27,4 +27,14 @@ flutter run -d windows
 本项目界面使用了 **MiSans** 字体（版权所有：小米科技有限责任公司 Xiaomi Inc.），依据《[MiSans 字体知识产权许可协议](https://hyperos.mi.com/font-download/MiSans%E5%AD%97%E4%BD%93%E7%9F%A5%E8%AF%86%E4%BA%A7%E6%9D%83%E8%AE%B8%E5%8F%AF%E5%8D%8F%E8%AE%AE.pdf)》授权使用（详情见根目录 `NOTICE`）。
 
 - 为遵守许可协议中「不得单独重新分发字体原文件」的要求，`.gitignore` 已忽略 `assets/fonts/*.ttf`。
-- 从 Git 仓库克隆后首次本地构建时，请前往 [小米 MiSans 官网](https://hyperos.mi.com/font/zh/download/) 下载字体，并将 `MiSans-Regular.ttf` 与 `MiSans-Bold.ttf` 放入 `assets/fonts/` 目录。
+- 从 Git 仓库克隆后首次本地构建时，请前往 [小米 MiSans 官网](https://hyperos.mi.com/font/zh/download/) 下载字体，并将 `MiSans-Regular.ttf` 与 `MiSans-Bold.ttf` 放入 `assets/fonts/` 目录。\
+
+
+## 作者与致谢
+
+- **作者与维护者**：[azlight15](https://github.com/azlight15)（需求设计、界面与交互测试、打包发布与维护）
+- **AI 协作**：
+  - **MiniMax**：项目初始架构与基础功能搭建
+  - **Gemini**（Google）：功能迭代、Material 3 改版、自由画布改造、审查问题修复与文档整理
+  - **ChatGPT**（OpenAI）：中途代码审查与问题排查
+- **开源协议**：本项目基于 [MIT License](LICENSE) 开源。
